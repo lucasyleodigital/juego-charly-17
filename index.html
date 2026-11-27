@@ -115,7 +115,7 @@ const CONFIG = {
   firma: "Leo, Alba y Álvaro",   // quien firma la nota final
   codigo: "CHARLY17",       // codigo del vale
   premio: "50",             // euros
-  whatsapp: ""              // tu numero con prefijo, sin +, ej: 34600111222. Vacio = Charly elige el contacto
+  whatsapp: "34654587444"   // numero con prefijo, sin +. Vacio = Charly elige el contacto
 };
 
 /* ==========================================================
@@ -670,12 +670,12 @@ function summon(){
 }
 function screenPrize(){
   S.stage='done'; save(); hud(); sfx.win(); confetti();
-  const msg = `Misión cumplida. Reuní las 7 esferas, pillé al Dr. Bug e invoqué a Shenron. Mi deseo: mi regalo de cumpleaños. Código: ${CONFIG.codigo}`;
+  const msg = `Misión cumplida. Reuní las 7 esferas, pillé al Dr. Bug e invoqué a Shenron. Mi deseo: mi regalo de cumpleaños. Código: ${CONFIG.codigo}. ¿Me haces el Bizum de ${CONFIG.premio} euros?`;
   const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
   render(`<h2 style="text-align:center">Deseo concedido</h2>
     <div class="voucher"><div class="v1">VALE REGALO</div><div class="v2">${CONFIG.premio} €</div><div>para ${CONFIG.nombre}</div><div class="v3">${CONFIG.codigo}</div></div>
     <div class="note">Feliz cumpleaños, ${CONFIG.nombre}. Ya tienes 17 y te lo has ganado como un auténtico guerrero Z. Que el próximo año sea todavía mejor que cualquier videojuego.<br><br>Desde 700 km, un abrazo enorme de parte de toda la familia.<br><b>${CONFIG.firma}</b></div>
-    <a class="btn" href="${url}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;margin-top:14px;display:block">Reclamar mi premio por WhatsApp</a>
+    <a class="btn" href="${url}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;margin-top:14px;display:block">Pedir mi Bizum por WhatsApp</a>
     <button class="btn ghost sm" id="again" style="align-self:center">Jugar otra vez</button>`);
   $('#again').onclick = () => { S = fresh(); save(); shownPower = 0; hud(); screenTitle(); };
 }
