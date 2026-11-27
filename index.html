@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1026">
+<title>El robo de las 7 esferas - Para Charly</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--orange:#ff9d1c;--navy:#0b1026;--card:#141b3d;--line:#ffd166;--green:#7cffb2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050816;color:#fff;font-family:'Nunito',system-ui,sans-serif;overflow:hidden}
+#app{position:relative;max-width:520px;height:100vh;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 125%,rgba(255,120,30,.55),transparent 55%),linear-gradient(#070b1d,#16256b 70%,#2b3a8f)}
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff,transparent),radial-gradient(1px 1px at 85% 60%,#fff,transparent),radial-gradient(1px 1px at 10% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 10%,#fff,transparent),radial-gradient(1px 1px at 92% 85%,#fff,transparent)}
+#hud{position:relative;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(5,8,22,.6);border-bottom:2px solid rgba(255,209,102,.35)}
+#balls{display:flex;gap:3px;flex:1}
+.hb{display:inline-block;opacity:.22;filter:grayscale(1);transition:.5s}
+.hb.on{opacity:1;filter:none;transform:scale(1.08)}
+#scouter{font-family:ui-monospace,Consolas,monospace;color:var(--green);border:2px solid var(--green);border-radius:8px;padding:3px 8px;font-size:12px;text-shadow:0 0 6px var(--green);background:rgba(0,40,20,.55);white-space:nowrap}
+#scouter b{font-size:15px}
+#snd{background:none;border:2px solid rgba(255,255,255,.4);border-radius:10px;width:36px;height:34px;display:grid;place-items:center;color:#fff;padding:0}
+#snd.off{opacity:.5}
+#stage{position:relative;z-index:2;flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.center{margin:auto;text-align:center;width:100%}
+h1.title{font-family:'Bangers',Impact,sans-serif;font-size:clamp(40px,12vw,58px);line-height:.95;margin:14px 0 6px;letter-spacing:2px;color:#ffd166;text-shadow:3px 3px 0 #b33000,0 0 24px rgba(255,150,30,.7);-webkit-text-stroke:1.5px #5a1a00}
+h1.title span{font-size:1.3em;color:#fff}
+h2{font-family:'Bangers',Impact,sans-serif;letter-spacing:1.5px;color:#ffd166;font-size:28px;margin:6px 0;text-shadow:2px 2px 0 #b33000;font-weight:400}
+.sub{opacity:.9;margin:6px 0 22px}
+.small{font-size:13px;opacity:.7}
+.btn{font-family:'Bangers',Impact,sans-serif;letter-spacing:1.5px;font-size:22px;padding:11px 24px;border:3px solid #1a0f00;border-radius:14px;color:#2b1300;cursor:pointer;
+  background:linear-gradient(#ffe08a,#ff8c1a);box-shadow:0 5px 0 #a64b00;transition:transform .08s,box-shadow .08s;margin:6px 0}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a64b00}
+.btn:disabled{filter:grayscale(.8);opacity:.5}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.55);box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.btn.sm{font-size:17px;padding:8px 14px}
+.hidden{display:none!important}
+.orbs{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;animation:float 3s ease-in-out infinite}
+.dlg{position:relative;background:rgba(10,14,40,.93);border:3px solid var(--line);border-radius:16px;padding:22px 16px 28px;margin-top:20px;min-height:128px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.dname{position:absolute;top:-16px;left:14px;background:var(--line);color:#2b1300;font-family:'Bangers',Impact,sans-serif;letter-spacing:1px;padding:2px 14px;border-radius:10px;font-size:18px;border:2px solid #1a0f00}
+.dtext{font-size:17px;line-height:1.45;font-weight:600}
+.dnext{position:absolute;right:14px;bottom:7px;font-size:12px;color:var(--line);animation:blink 1.1s infinite}
+.place{border-radius:16px;border:3px solid rgba(255,255,255,.25);padding:10px 14px;text-align:center;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.place small{display:block;opacity:.85;font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.place b{font-family:'Bangers',Impact,sans-serif;font-size:26px;letter-spacing:1.5px;font-weight:400}
+.who{display:flex;justify-content:center;margin-top:10px;animation:float 3.4s ease-in-out infinite}
+.portrait{filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+.card{background:var(--card);border:3px solid rgba(255,209,102,.6);border-radius:16px;padding:14px;margin-top:14px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.rlabel{font-family:'Bangers',Impact,sans-serif;letter-spacing:1.5px;color:var(--line);font-size:18px}
+.rtext{font-size:18px;line-height:1.5;font-weight:800;margin:6px 0 10px}
+.pattern{font-family:ui-monospace,Consolas,monospace;letter-spacing:5px;color:var(--green);margin-bottom:8px;font-size:18px}
+input#ans{width:100%;font:800 18px 'Nunito',sans-serif;padding:12px 14px;border-radius:12px;border:3px solid var(--line);background:#0a0f2c;color:#fff;outline:none;margin-bottom:6px}
+input#ans:focus{border-color:#fff}
+.fb{min-height:22px;font-weight:800;margin:4px 0}
+.fb.bad{color:#ff8a8a}
+.hintbox{background:rgba(255,209,102,.12);border-left:4px solid var(--line);padding:6px 10px;margin:6px 0;border-radius:6px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.shake{animation:shake .4s}
+.clue{background:rgba(124,255,178,.1);border:2px dashed var(--green);border-radius:12px;padding:10px 12px;margin-top:14px}
+.clue .clabel{font-family:'Bangers',Impact,sans-serif;letter-spacing:1.5px;color:var(--green);font-size:17px}
+.clues{list-style:none;padding:0;margin:8px 0}
+.clues li{background:rgba(255,255,255,.07);border-left:4px solid var(--green);padding:6px 10px;margin:5px 0;border-radius:6px;font-weight:700;font-size:15px}
+.clues li.extra{border-left-color:#aaa;opacity:.8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.sus{background:var(--card);border:3px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 4px;text-align:center;cursor:pointer;color:#fff;font:inherit;transition:.15s}
+.sus.sel{border-color:var(--line);background:#26306b;transform:scale(1.03);box-shadow:0 0 16px rgba(255,209,102,.6)}
+.sus b{display:block;font-size:14px}
+.sus span{display:block;font-size:11px;opacity:.8;padding:0 4px}
+.cls{width:100%;text-align:left;display:block;background:var(--card);border:3px solid rgba(255,255,255,.2);border-radius:14px;padding:12px;margin:10px 0;color:#fff;font:inherit;cursor:pointer}
+.cls.sel{border-color:var(--line);background:#26306b;box-shadow:0 0 14px rgba(255,209,102,.5)}
+.cls b{font-family:'Bangers',Impact,sans-serif;font-size:21px;letter-spacing:1px;color:var(--line);font-weight:400}
+.overlay{position:absolute;inset:0;z-index:50;background:rgba(0,0,0,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:fadein .3s}
+.overlay .big{animation:popspin 1.1s ease-out}
+.overlay p{font-family:'Bangers',Impact,sans-serif;font-size:28px;letter-spacing:2px;color:var(--line);margin:10px 0 0;text-shadow:2px 2px 0 #b33000}
+.flash{position:absolute;inset:0;z-index:40;background:#fff;opacity:0;pointer-events:none}
+.flash.go{animation:flash .9s}
+.shen{width:min(70%,260px);margin:0 auto;display:block;filter:drop-shadow(0 0 18px rgba(124,255,178,.8))}
+.shen .head{opacity:0;animation:fadein .8s 2.2s forwards}
+.voucher{background:linear-gradient(135deg,#ffe08a,#ff9d1c);color:#2b1300;border:5px double #7a3600;border-radius:18px;padding:18px 12px;text-align:center;margin:14px 0;box-shadow:0 0 30px rgba(255,170,40,.7);animation:float 3s ease-in-out infinite}
+.voucher .v1{font-family:'Bangers',Impact,sans-serif;letter-spacing:3px;font-size:22px}
+.voucher .v2{font-family:'Bangers',Impact,sans-serif;font-size:72px;line-height:1;color:#b33000;text-shadow:2px 2px 0 #fff6}
+.voucher .v3{font-family:ui-monospace,Consolas,monospace;font-weight:800;letter-spacing:3px;background:#fff8;border-radius:8px;padding:4px 10px;display:inline-block;margin-top:6px}
+.note{background:rgba(10,14,40,.85);border:2px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.5;font-weight:600}
+.cf{position:absolute;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes blink{50%{opacity:.2}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes popspin{0%{transform:scale(0) rotate(-360deg)}70%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes flash{0%{opacity:0}10%{opacity:.95}30%{opacity:.1}45%{opacity:.8}100%{opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div id="balls"></div>
+    <div id="scouter">PODER <b id="pw">1000</b></div>
+    <button id="snd" aria-label="Sonido">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path id="sndwave" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    </button>
+  </header>
+  <main id="stage"></main>
+  <div class="flash" id="flash"></div>
+</div>
+
+<script>
+/* ==========================================================
+   CONFIGURACION (lo unico que hay que tocar)
+   ========================================================== */
+const CONFIG = {
+  nombre: "Charly",
+  firma: "Alex",            // quien firma la nota final
+  codigo: "CHARLY17",       // codigo del vale
+  premio: "50",             // euros
+  whatsapp: ""              // tu numero con prefijo, sin +, ej: 34600111222. Vacio = Charly elige el contacto
+};
+
+/* ==========================================================
+   UTILIDADES
+   ========================================================== */
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+let dlgTimer = null;
+const fmt = n => Math.round(n).toLocaleString('es-ES');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function norm(s){
+  return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')
+    .replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+}
+function core(s){ return norm(s).replace(/^(un|una|el|la|los|las) /,'').replace(/ /g,''); }
+function matches(input, answers){ const n = core(input); return n && answers.some(a => core(a) === n); }
+
+/* ==========================================================
+   AUDIO (sintetizado, sin archivos)
+   ========================================================== */
+let AC = null, soundOn = true, musicTimer = null, mstep = 0;
+function actx(){
+  if(!AC){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; AC = new C(); }
+  if(AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(freq, dur, type='square', vol=0.05, when=0){
+  if(!soundOn) return; const c = actx(); if(!c) return;
+  const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + when;
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+const sfx = {
+  ok(){ [523,659,784,1047].forEach((f,i)=>tone(f,.18,'square',.06,i*.09)); },
+  bad(){ tone(190,.22,'sawtooth',.06); tone(130,.3,'sawtooth',.06,.12); },
+  blip(){ tone(420+Math.random()*180,.04,'square',.018); },
+  tap(){ tone(660,.05,'square',.04); },
+  ball(){ [392,523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.08,i*.08)); },
+  power(){ for(let i=0;i<10;i++) tone(200+i*90,.1,'sawtooth',.03,i*.05); },
+  thunder(){ tone(70,.9,'sawtooth',.12); tone(55,1.1,'square',.08,.1); },
+  win(){ [523,523,523,784,659,784,1047].forEach((f,i)=>tone(f,.28,'square',.06,i*.16)); }
+};
+const SONG = [220,262,330,262,220,262,330,440, 196,247,294,247,196,247,294,392, 175,220,262,220,175,220,262,349, 196,247,294,392,330,294,247,196];
+function startMusic(){
+  stopMusic(); if(!soundOn) return;
+  musicTimer = setInterval(()=>{
+    if(!soundOn) return;
+    const f = SONG[mstep % SONG.length];
+    tone(f,.16,'triangle',.025);
+    if(mstep % 4 === 0) tone(f/2,.5,'sine',.04);
+    mstep++;
+  }, 190);
+}
+function stopMusic(){ clearInterval(musicTimer); musicTimer = null; }
+function setSound(on){
+  soundOn = on; $('#snd').classList.toggle('off', !on);
+  $('#sndwave').style.display = on ? '' : 'none';
+  if(on){ actx(); startMusic(); } else stopMusic();
+  try{ localStorage.setItem('charly17_snd', on ? '1':'0'); }catch(e){}
+}
+$('#snd').onclick = () => setSound(!soundOn);
+
+/* ==========================================================
+   GRAFICOS SVG
+   ========================================================== */
+function star(cx,cy,R,r){
+  const p = [];
+  for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rad=i%2?r:R; p.push((cx+rad*Math.cos(a)).toFixed(1)+','+(cy+rad*Math.sin(a)).toFixed(1)); }
+  return `<polygon points="${p.join(' ')}" fill="#c1121f"/>`;
+}
+const STARPOS = {
+  1:[[50,50]], 2:[[36,50],[64,50]], 3:[[50,32],[34,62],[66,62]], 4:[[36,36],[64,36],[36,64],[64,64]],
+  5:[[36,34],[64,34],[50,50],[36,66],[64,66]], 6:[[36,30],[64,30],[32,50],[68,50],[36,70],[64,70]],
+  7:[[50,50],[50,28],[50,72],[31,39],[69,39],[31,61],[69,61]]
+};
+function ball(n,size=60){
+  const id = 'g'+Math.random().toString(36).slice(2,8);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+  <defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff2a8"/><stop offset=".35" stop-color="#ffb52e"/><stop offset="1" stop-color="#e5600e"/></radialGradient></defs>
+  <circle cx="50" cy="50" r="46" fill="url(#${id})" stroke="#8a3200" stroke-width="3"/>
+  <ellipse cx="34" cy="26" rx="14" ry="8" fill="#fff" opacity=".55" transform="rotate(-30 34 26)"/>
+  ${STARPOS[n].map(p=>star(p[0],p[1],8.5,3.6)).join('')}</svg>`;
+}
+
+const SUS = {
+  brocoli:{n:'Capitan Brocoli',nm:'Capitán Brócoli',cape:'#d62828',glasses:false,fly:true, smell:'pizza',    body:'#2a7a3a',skin:'#f6cfa8'},
+  turbo:  {n:'Lady Turbo',     nm:'Lady Turbo',     cape:'#2a6fdb',glasses:true, fly:false,smell:'pizza',    body:'#1d3f8c',skin:'#f6cfa8'},
+  gamer:  {n:'Gamer Fantasma', nm:'Gamer Fantasma', cape:'#d62828',glasses:true, fly:true, smell:'chocolate',body:'#cfd6ff',skin:'#e8ecff'},
+  ninja:  {n:'Ninja del Sofa', nm:'Ninja del Sofá', cape:null,     glasses:true, fly:false,smell:'pizza',    body:'#222235',skin:'#f1c9a0'},
+  gato:   {n:'Gato Cosmico',   nm:'Gato Cósmico',   cape:'#d62828',glasses:true, fly:false,smell:'chocolate',body:'#5b3a8c',skin:'#b6bfd6'},
+  sensei: {n:'Sensei Piruleta',nm:'Sensei Piruleta',cape:'#d62828',glasses:false,fly:false,smell:'pizza',    body:'#d6458f',skin:'#f6cfa8'},
+  bug:    {n:'Dr. Bug',        nm:'Dr. Bug',        cape:'#d62828',glasses:true, fly:false,smell:'pizza',    body:'#1f6f6a',skin:'#f1c9a0'}
+};
+
+function portrait(id, w=110, showSmell=false){
+  const s = SUS[id];
+  let o = `<svg class="portrait" viewBox="0 0 100 124" width="${w}" height="${Math.round(w*1.24)}" aria-hidden="true">`;
+  if(s.cape) o += `<path d="M28 56 L72 56 L90 112 L10 112 Z" fill="${s.cape}"/>`;
+  if(id==='gamer') o += `<path d="M30 58 Q30 52 50 52 Q70 52 70 58 L70 108 L63 100 L56 108 L50 100 L44 108 L37 100 L30 108 Z" fill="#cfd6ff" opacity=".95"/>`;
+  else o += `<rect x="31" y="58" width="38" height="44" rx="12" fill="${s.body}"/>`;
+  if(s.fly) o += `<ellipse cx="50" cy="115" rx="26" ry="7" fill="#fff" opacity=".9"/><ellipse cx="34" cy="111" rx="11" ry="6" fill="#fff" opacity=".9"/><ellipse cx="66" cy="111" rx="11" ry="6" fill="#fff" opacity=".9"/>`;
+  else if(id!=='gamer') o += `<rect x="36" y="100" width="10" height="14" rx="4" fill="#1a1a1a"/><rect x="54" y="100" width="10" height="14" rx="4" fill="#1a1a1a"/>`;
+  if(id==='gato') o += `<polygon points="29,24 33,3 47,17" fill="${s.skin}"/><polygon points="71,24 67,3 53,17" fill="${s.skin}"/>`;
+  o += `<circle cx="50" cy="36" r="22" fill="${s.skin}"/>`;
+  if(id==='brocoli') o += `<circle cx="34" cy="20" r="11" fill="#2fae49"/><circle cx="50" cy="13" r="12" fill="#37c255"/><circle cx="66" cy="20" r="11" fill="#2fae49"/>`;
+  if(id==='turbo')   o += `<path d="M28 34 Q29 11 50 11 Q71 11 72 34 Q60 22 50 24 Q40 22 28 34Z" fill="#e83e8c"/><circle cx="78" cy="34" r="8" fill="#e83e8c"/>`;
+  if(id==='ninja')   o += `<path d="M29 30 Q30 12 50 12 Q70 12 71 30Z" fill="#111"/><rect x="28" y="25" width="44" height="8" fill="#c1121f"/><polygon points="72,27 88,20 84,34" fill="#c1121f"/>`;
+  if(id==='sensei')  o += `<line x1="76" y1="100" x2="76" y2="64" stroke="#8a5a2b" stroke-width="3"/><circle cx="76" cy="54" r="10" fill="#ff6fb5" stroke="#fff" stroke-width="2"/><path d="M76 54 m-5 0 a5 5 0 1 1 5 5" fill="none" stroke="#fff" stroke-width="2"/>`;
+  if(id==='bug')     o += `<path d="M30 28 L34 8 L42 22 L50 6 L58 22 L66 8 L70 28 Q50 18 30 28Z" fill="#12403d"/><line x1="40" y1="14" x2="30" y2="-0" stroke="#12403d" stroke-width="2.5"/><circle cx="30" cy="2" r="3" fill="#7cffb2"/><line x1="60" y1="14" x2="70" y2="0" stroke="#12403d" stroke-width="2.5"/><circle cx="70" cy="2" r="3" fill="#7cffb2"/>`;
+  if(id==='gamer')   o += `<circle cx="42" cy="38" r="4.5" fill="#111"/><circle cx="58" cy="38" r="4.5" fill="#111"/><ellipse cx="50" cy="50" rx="4" ry="5" fill="#111"/>`;
+  else               o += `<circle cx="42" cy="38" r="2.8" fill="#111"/><circle cx="58" cy="38" r="2.8" fill="#111"/><path d="M43 48 Q50 54 57 48" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  if(id==='gato')    o += `<line x1="20" y1="42" x2="34" y2="44" stroke="#333" stroke-width="1.5"/><line x1="20" y1="50" x2="34" y2="48" stroke="#333" stroke-width="1.5"/><line x1="80" y1="42" x2="66" y2="44" stroke="#333" stroke-width="1.5"/><line x1="80" y1="50" x2="66" y2="48" stroke="#333" stroke-width="1.5"/>`;
+  if(s.glasses && id!=='gamer') o += `<circle cx="41" cy="38" r="8.5" fill="rgba(255,255,255,.28)" stroke="#111" stroke-width="2.6"/><circle cx="59" cy="38" r="8.5" fill="rgba(255,255,255,.28)" stroke="#111" stroke-width="2.6"/>`;
+  if(s.glasses && id==='gamer')  o += `<circle cx="42" cy="38" r="9" fill="none" stroke="#6b4bd8" stroke-width="2.6"/><circle cx="58" cy="38" r="9" fill="none" stroke="#6b4bd8" stroke-width="2.6"/>`;
+  if(showSmell){
+    if(s.smell==='pizza') o += `<polygon points="72,96 98,96 85,122" fill="#ffcf33" stroke="#c1121f" stroke-width="2"/><circle cx="82" cy="102" r="2.3" fill="#c1121f"/><circle cx="90" cy="102" r="2.3" fill="#c1121f"/><circle cx="86" cy="111" r="2.3" fill="#c1121f"/>`;
+    else o += `<rect x="74" y="98" width="22" height="22" rx="3" fill="#6b3b1e" stroke="#3b1f0d" stroke-width="2"/><line x1="85" y1="98" x2="85" y2="120" stroke="#3b1f0d"/><line x1="74" y1="109" x2="96" y2="109" stroke="#3b1f0d"/>`;
+  }
+  return o + '</svg>';
+}
+
+function shenron(){
+  const body = 'M150 520 C20 470 280 420 150 360 C30 310 270 260 150 210 C90 180 110 130 150 105';
+  return `<svg class="shen" viewBox="0 0 300 520" aria-hidden="true">
+    <path d="${body}" fill="none" stroke="#17702e" stroke-width="40" stroke-linecap="round" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s ease forwards"/>
+    <path d="${body}" fill="none" stroke="#8be28f" stroke-width="14" stroke-linecap="round" opacity=".5" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s ease forwards"/>
+    <g class="head">
+      <path d="M120 66 L96 14 L132 52Z M180 66 L204 14 L168 52Z" fill="#f2d492" stroke="#7a5a1a" stroke-width="2"/>
+      <ellipse cx="150" cy="84" rx="46" ry="34" fill="#1f8f3a" stroke="#0f4a1d" stroke-width="3"/>
+      <ellipse cx="150" cy="104" rx="30" ry="18" fill="#2fae49"/>
+      <ellipse cx="132" cy="76" rx="9" ry="6" fill="#fff"/><ellipse cx="168" cy="76" rx="9" ry="6" fill="#fff"/>
+      <circle cx="132" cy="76" r="4" fill="#d00000"/><circle cx="168" cy="76" r="4" fill="#d00000"/>
+      <path d="M118 110 Q80 120 62 100 M182 110 Q220 120 238 100" stroke="#f2d492" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g></svg>`;
+}
+
+/* ==========================================================
+   DATOS DE LA HISTORIA
+   ========================================================== */
+const CH = [
+ { s:'brocoli', place:'Gimnasio Músculo Max', c:['#2a1a4a','#b3401a'],
+   intro:["¡Alto ahí, detective! Soy el Capitán Brócoli y llevo 20 años levantando pesas y verduras.",
+          "Anoche vi pasar a alguien corriendo con tu regalo de cumpleaños. Te lo cuento todo, pero antes demuestra que tienes cerebro y no solo músculo."],
+   riddle:"Blanca por dentro, verde por fuera. Si quieres que te lo diga, espera.", answers:['pera'], shown:'pera',
+   hints:["Es una fruta.","Empieza por P y tiene 4 letras."],
+   solved:["¡Correcto! Una pera. Sabía que eras listo.","Escucha bien: el ladrón llevaba una CAPA ROJA que ondeaba al viento. Toma, la esfera de 1 estrella."],
+   clue:{k:'cape', t:'El ladrón llevaba una capa roja.'} },
+ { s:'turbo', place:'Garaje Nitro', c:['#122b3a','#0b7285'],
+   intro:["Soy Lady Turbo, la piloto más rápida de la ciudad. No me gusta perder el tiempo, así que seré breve.","Resuelve esto y hablo."],
+   riddle:"Tengo ciudades, pero no hay casas. Tengo montañas, pero no hay árboles. Tengo agua, pero no hay peces. ¿Qué soy?", answers:['mapa'], shown:'mapa',
+   hints:["Lo usas para no perderte.","Los hay de papel y también en el móvil."],
+   solved:["Un mapa. Muy bien.","Cuando el ladrón pasó bajo la farola vi un destello en su cara: llevaba GAFAS grandes y redondas. Segunda esfera para ti."],
+   clue:{k:'glasses', t:'El ladrón llevaba gafas.'} },
+ { s:'gamer', place:'Sala Recreativa Pixel', c:['#1b1035','#7b2cbf'],
+   intro:["Uuuuh... soy el Gamer Fantasma. Llevo 30 años atrapado en esta recreativa y todavía no he terminado la partida.","Si quieres mi testimonio, antes tienes que adivinar algo de mi juego favorito."],
+   riddle:"Soy verde, silencioso y camino hacia ti. Cuando me acerco hago 'ssss' y después... boom. Vivo en un mundo de cubos. ¿Quién soy?", answers:['creeper','un creeper'], shown:'creeper',
+   hints:["Es un enemigo de un videojuego de bloques.","Si te acercas demasiado, explota."],
+   solved:["¡CREEPER! Aw man... Vale, trato es trato.","Miré al suelo del pasillo: había huellas. El ladrón NO VUELA, iba andando. Yo sí floto, por eso me fijo en esas cosas. Tercera esfera."],
+   clue:{k:'fly', t:'El ladrón no vuela: iba a pie.'} },
+ { s:'ninja', place:'Salón Zen', c:['#3b2410','#c07a2c'],
+   intro:["Shhh. Soy el Ninja del Sofá. Llevo tres días sin moverme. Es una técnica secreta.","Solo hablo con quien conozca bien a los guerreros de Dragon Ball."],
+   riddle:"Soy el príncipe de una raza de guerreros que perdió su planeta. Orgulloso, rival eterno de Goku, siempre dice que él es el mejor. ¿Cómo me llamo?", answers:['vegeta'], shown:'vegeta',
+   hints:["Es un príncipe saiyan.","Empieza por V."],
+   solved:["Vegeta, claro. Respeto.","Al pasar, el ladrón dejó un olor inconfundible: PIZZA recién hecha. Mi nariz ninja no falla. Cuarta esfera."],
+   clue:{k:'smell', t:'El ladrón olía a pizza.'} },
+ { s:'gato', place:'Observatorio Estelar', c:['#06122e','#1f6fb2'],
+   intro:["Miau. Soy el Gato Cósmico y calculo órbitas mientras duermo.","Si sabes de mates, te cuento lo que vi."],
+   riddle:"Goku tiene un nivel de poder de 8000. Al transformarse lo multiplica por 3. Luego Freezer le roba 4000 puntos. ¿Cuántos puntos de poder le quedan?", answers:['20000'], shown:'00000',
+   hints:["Primero multiplica: 8000 x 3.","A ese resultado réstale 4000."],
+   solved:["20000, exacto. Nivel de poder épico.","El ladrón tropezó con mi cuenco y salió corriendo hacia la TORRE GAMER. Y gritó que odia perder en los videojuegos. Quinta esfera."],
+   clue:{k:'extra', t:'Huyó hacia la Torre Gamer y odia perder en los videojuegos.'} },
+ { s:'sensei', place:'Dojo Caramelo', c:['#3a0f2e','#e0529c'],
+   intro:["Joven aprendiz, soy el Sensei Piruleta. Mi lección de hoy: paciencia... y videojuegos.","Responde bien y te doy mi pista."],
+   riddle:"En GTA V, ¿cómo se llama la ciudad ficticia donde transcurre la historia, inspirada en Los Ángeles?", answers:['los santos','santos'], shown:'___ ______',
+   hints:["Su nombre empieza por 'Los'.","Después de 'Los' viene una palabra relacionada con santos."],
+   solved:["¡Los Santos! GTA no tiene secretos para ti.","El ladrón perdió una tarjeta con la letra B. Pero ojo: hay más de un sospechoso con B, no te precipites. Sexta esfera. Ahora abre tu libreta y acusa al culpable."],
+   clue:{k:'extra', t:'El ladrón perdió una tarjeta con la letra B.'} }
+];
+const LAIR = {
+  place:'Torre Gamer · Puerta final', c:['#101010','#444'],
+  intro:["Has acusado bien. El rastro termina en la Torre Gamer: una puerta de acero con un panel de letras revueltas.","Un cartel dice: 'ORDENA LAS LETRAS Y LLAMARÁS AL DRAGÓN'."],
+  riddle:"Ordena las letras:  N · O · R · H · S · E · N", answers:['shenron'], shown:'_______',
+  hints:["Es el dragón de Dragon Ball que concede deseos.","Empieza por SH."]
+};
+const CLASSES = [
+  {id:'saiyan', n:'Saiyan Orgulloso', d:'Tu nivel de poder crece mucho más rápido (x1,5).'},
+  {id:'mente',  n:'Mente Brillante',  d:'La primera pista de cada acertijo sale gratis.'},
+  {id:'ninja',  n:'Ninja Sigiloso',   d:'Ves cuántas letras tiene cada respuesta.'}
+];
+const TRUTH = {cape:'#d62828', glasses:true, fly:false, smell:'pizza'};
+
+/* ==========================================================
+   ESTADO
+   ========================================================== */
+function fresh(){ return {stage:'title', cls:null, ch:0, balls:0, clues:[], power:1000}; }
+let S = fresh();
+try{
+  const raw = localStorage.getItem('charly17'); if(raw) S = Object.assign(fresh(), JSON.parse(raw));
+  if(localStorage.getItem('charly17_snd') === '0') soundOn = false;
+}catch(e){}
+function save(){ try{ localStorage.setItem('charly17', JSON.stringify(S)); }catch(e){} }
+
+/* ==========================================================
+   HUD
+   ========================================================== */
+let shownPower = 0;
+function hud(){
+  const b = $('#balls'); b.innerHTML = '';
+  for(let i=1;i<=7;i++) b.insertAdjacentHTML('beforeend', `<span class="hb ${i<=S.balls?'on':''}">${ball(i,30)}</span>`);
+  const from = shownPower, to = S.power, t0 = performance.now();
+  (function step(t){
+    const k = Math.min(1,(t-t0)/900); shownPower = from + (to-from)*k;
+    $('#pw').textContent = fmt(shownPower);
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+/* ==========================================================
+   RENDER Y DIALOGOS
+   ========================================================== */
+function render(html, cls=''){
+  clearInterval(dlgTimer); stage.className = cls; stage.innerHTML = html; stage.scrollTop = 0;
+}
+function dlgHTML(name){
+  return `<div class="dlg" id="dlg"><div class="dname">${name}</div><div class="dtext"></div><div class="dnext"></div></div>`;
+}
+function runDialog(el, lines, onDone){
+  let i = 0, pos = 0, typing = false;
+  const txt = el.querySelector('.dtext'), nxt = el.querySelector('.dnext');
+  function show(){
+    const L = lines[i]; pos = 0; typing = true; nxt.style.visibility = 'hidden'; txt.textContent = '';
+    clearInterval(dlgTimer);
+    dlgTimer = setInterval(()=>{ pos++; txt.textContent = L.slice(0,pos); if(pos%4===0) sfx.blip(); if(pos>=L.length) finish(); }, 22);
+  }
+  function finish(){
+    clearInterval(dlgTimer); txt.textContent = lines[i]; typing = false;
+    nxt.style.visibility = 'visible'; nxt.textContent = i < lines.length-1 ? 'Toca para seguir' : 'Toca para continuar';
+  }
+  el.onclick = () => {
+    if(typing){ finish(); return; }
+    sfx.tap();
+    if(i < lines.length-1){ i++; show(); }
+    else { el.onclick = null; onDone && onDone(); }
+  };
+  show();
+}
+function confetti(){
+  const app = $('#app'), cols = ['#ffd166','#ff5a1f','#7cffb2','#4cc9f0','#f72585','#fff'];
+  for(let i=0;i<80;i++){
+    const d = document.createElement('div'); d.className = 'cf';
+    d.style.left = Math.random()*100+'%'; d.style.background = cols[i%cols.length];
+    d.style.animationDuration = (2+Math.random()*3)+'s'; d.style.animationDelay = (Math.random()*1.5)+'s';
+    app.appendChild(d); setTimeout(()=>d.remove(), 6500);
+  }
+}
+function flash(){ const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); sfx.thunder(); }
+function ballOverlay(n, done){
+  sfx.ball();
+  const o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = `<div class="big">${ball(n,170)}</div><p>Esfera de ${n} estrella${n>1?'s':''} conseguida</p>`;
+  $('#app').appendChild(o);
+  let closed = false;
+  const close = () => { if(closed) return; closed = true; o.remove(); done(); };
+  o.onclick = close; setTimeout(close, 2100);
+}
+
+/* ==========================================================
+   PANTALLAS
+   ========================================================== */
+function screenTitle(){
+  S.stage==='title' && 0;
+  const has = S.stage && S.stage !== 'title' && S.stage !== 'story';
+  render(`<div class="center">
+    <div class="orbs">${[1,2,3,4,5,6,7].map(i=>ball(i,40)).join('')}</div>
+    <h1 class="title">EL ROBO DE LAS<br><span>7 ESFERAS</span></h1>
+    <p class="sub">Una aventura de misterio para <b>${CONFIG.nombre}</b>.<br>Feliz cumpleaños número ${17}.</p>
+    <button class="btn" id="go">Empezar</button><br>
+    ${has ? '<button class="btn ghost sm" id="cont">Continuar partida</button>' : ''}
+    <p class="small" style="margin-top:18px">Mejor con sonido. Se juega desde el móvil.</p>
+  </div>`);
+  $('#go').onclick = () => { actx(); if(soundOn) startMusic(); S = fresh(); S.stage='story'; save(); hud(); screenStory(); };
+  if(has) $('#cont').onclick = () => { actx(); if(soundOn) startMusic(); resume(); };
+}
+function resume(){
+  hud();
+  if(S.stage==='class') return screenClass();
+  if(S.stage==='chapters') return chapter(S.ch);
+  if(S.stage==='accuse') return screenAccuse();
+  if(S.stage==='chase') return chase(() => chapter(3));
+  if(S.stage==='kame') return kame(() => lair());
+  if(S.stage==='lair') return lair();
+  if(S.stage==='done') return screenPrize();
+  screenStory();
+}
+function screenStory(){
+  render(`<div class="center" style="margin:0 auto 0;padding-top:6px"><div class="orbs">${ball(1,38)}${ball(4,38)}${ball(7,38)}</div></div>${dlgHTML('Narrador')}`);
+  runDialog($('#dlg'), [
+    `Anoche, justo cuando cumplías 17 años, alguien se llevó el regalo de cumpleaños de ${CONFIG.nombre}.`,
+    "Solo dejó un rastro: siete esferas del dragón repartidas entre siete personajes de la ciudad. Cada uno guarda una pista del ladrón.",
+    "Para conseguir cada esfera tendrás que resolver su acertijo. Reúne las siete, atrapa al culpable e invoca a Shenron.",
+    "Eres el único detective capaz de lograrlo. Antes de empezar, elige tu estilo de lucha."
+  ], () => { S.stage='class'; save(); screenClass(); });
+}
+function screenClass(){
+  render(`<h2>Elige tu estilo</h2>
+    ${CLASSES.map(c=>`<button class="cls ${S.cls===c.id?'sel':''}" data-id="${c.id}"><b>${c.n}</b><br>${c.d}</button>`).join('')}
+    <button class="btn" id="ok" ${S.cls?'':'disabled'} style="align-self:center;margin-top:auto">A por ello</button>`);
+  document.querySelectorAll('.cls').forEach(b => b.onclick = () => {
+    sfx.tap(); S.cls = b.dataset.id;
+    document.querySelectorAll('.cls').forEach(x=>x.classList.toggle('sel', x===b)); $('#ok').disabled = false;
+  });
+  $('#ok').onclick = () => { sfx.power(); S.stage='chapters'; S.ch=0; save(); chapter(0); };
+}
+
+function sceneHTML(place, c, portraitHTML){
+  return `<div class="place" style="--c1:${c[0]};--c2:${c[1]}"><small>Lugar</small><b>${place}</b></div>
+    <div class="who">${portraitHTML}</div><div id="panel"></div>`;
+}
+function chapter(i){
+  S.stage='chapters'; S.ch=i; save(); hud();
+  const c = CH[i], s = SUS[c.s];
+  render(sceneHTML(c.place, c.c, portrait(c.s,120)), 'scene');
+  $('#panel').innerHTML = dlgHTML(s.nm);
+  runDialog($('#dlg'), c.intro, () => riddleUI(c, i+1, s.nm, () => solved(c, i)));
+}
+function riddleUI(c, n, speaker, onSolved){
+  let hintsUsed = 0;
+  const free = S.cls==='mente';
+  const panel = $('#panel');
+  panel.innerHTML = `<div class="card"><div class="rlabel">Acertijo ${n} de 7</div>
+    <p class="rtext"></p>
+    ${S.cls==='ninja' ? `<div class="pattern">${c.shown.replace(/[a-z0-9]/gi,'_').split('').join(' ')}</div>`:''}
+    <form id="f" autocomplete="off"><input id="ans" placeholder="Tu respuesta" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="btn" type="submit">Responder</button></form>
+    <div class="fb" id="fb"></div><div id="hints"></div>
+    <div class="row"><button class="btn ghost sm" id="hint" type="button"></button><button class="btn ghost sm hidden" id="giveup" type="button">Me rindo</button></div></div>`;
+  panel.querySelector('.rtext').textContent = c.riddle;
+  const hb = $('#hint'), giveup = $('#giveup');
+  const upd = () => { hb.textContent = hintsUsed >= c.hints.length ? 'Sin más pistas' : `Pista (${hintsUsed}/${c.hints.length})`; hb.disabled = hintsUsed >= c.hints.length; if(hintsUsed >= c.hints.length) giveup.classList.remove('hidden'); };
+  const addHint = () => { $('#hints').insertAdjacentHTML('beforeend', `<div class="hintbox"></div>`); $('#hints').lastChild.textContent = 'Pista: ' + c.hints[hintsUsed]; hintsUsed++; upd(); };
+  if(free) addHint(); else upd();
+  hb.onclick = () => { sfx.tap(); addHint(); };
+  giveup.onclick = () => { sfx.tap(); finish(true); };
+  const MSG = ["Casi... pero no.","Esa no es. Piensa un poco más.","Uy, no. Prueba otra vez.","Negativo, detective. Usa una pista si quieres."];
+  let tries = 0;
+  $('#f').onsubmit = e => {
+    e.preventDefault();
+    const v = $('#ans').value;
+    if(matches(v, c.answers)) finish(false);
+    else {
+      sfx.bad(); tries++;
+      const fb = $('#fb'); fb.className = 'fb bad'; fb.textContent = MSG[tries % MSG.length];
+      const card = panel.querySelector('.card'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    }
+  };
+  function finish(gaveUp){
+    const base = Math.max(500, 1500 - 300*hintsUsed + (free?300:0));
+    const gain = gaveUp ? 300 : base * (S.cls==='saiyan' ? 1.5 : 1);
+    S.balls++; S.power += gain; save(); hud();
+    sfx.ok();
+    onSolved(gaveUp ? c.answers[0] : null);
+  }
+  setTimeout(()=>{ const a = $('#ans'); a && a.focus({preventScroll:true}); }, 150);
+}
+function solved(c, i){
+  ballOverlay(S.balls, () => {
+    const s = SUS[c.s];
+    $('#panel').innerHTML = dlgHTML(s.nm);
+    runDialog($('#dlg'), c.solved, () => {
+      if(!S.clues.some(x=>x.k===c.clue.k && x.t===c.clue.t)) S.clues.push(c.clue); save();
+      const extra = c.clue.k==='extra';
+      $('#panel').innerHTML = `<div class="clue"><div class="clabel">${extra?'Pista extra anotada':'Nueva pista anotada'}</div><p style="margin:6px 0 0;font-weight:800"></p></div>
+        <button class="btn" id="nx" style="align-self:center;display:block;margin:12px auto 0">${i<5?'Siguiente caso':'Abrir la libreta'}</button>`;
+      $('#panel .clue p').textContent = c.clue.t; sfx.ok();
+      $('#nx').onclick = () => {
+        if(i===2) chase(() => chapter(3));
+        else if(i<5) chapter(i+1);
+        else { S.stage='accuse'; save(); screenAccuse(); }
+      };
+      $('#nx').scrollIntoView({block:'end', behavior:'smooth'});
+    });
+  });
+}
+
+function traitsText(id){
+  const s = SUS[id];
+  return `${s.cape ? (s.cape===TRUTH.cape ? 'Capa roja' : 'Capa azul') : 'Sin capa'} · ${s.glasses?'Gafas':'Sin gafas'} · ${s.fly?'Vuela':'No vuela'} · Huele a ${s.smell==='pizza'?'pizza':'chocolate'}`;
+}
+function whyNot(id){
+  const s = SUS[id];
+  if(s.cape !== TRUTH.cape) return s.cape ? 'su capa no es roja' : 'ni siquiera lleva capa';
+  if(s.glasses !== TRUTH.glasses) return 'no lleva gafas';
+  if(s.fly !== TRUTH.fly) return 'vuela y el ladrón iba a pie';
+  if(s.smell !== TRUTH.smell) return 'no huele a pizza';
+  return '';
+}
+function screenAccuse(){
+  S.stage='accuse'; save(); hud();
+  let sel = null;
+  render(`<h2>Libreta del detective</h2>
+    <ul class="clues">${S.clues.map(c=>`<li class="${c.k==='extra'?'extra':''}"></li>`).join('')}</ul>
+    <p style="font-weight:800;margin:8px 0 0">Compara las pistas con los sospechosos y señala al culpable:</p>
+    <div class="grid">${Object.keys(SUS).map(id=>`<button class="sus" data-id="${id}">${portrait(id,70,true)}<b>${SUS[id].nm}</b><span>${traitsText(id)}</span></button>`).join('')}</div>
+    <div class="fb" id="fb"></div>
+    <button class="btn" id="acc" disabled style="align-self:center">Acusar</button>`);
+  document.querySelectorAll('.clues li').forEach((li,i)=> li.textContent = (S.clues[i].k==='extra'?'Extra: ':'') + S.clues[i].t);
+  document.querySelectorAll('.sus').forEach(b => b.onclick = () => {
+    sfx.tap(); sel = b.dataset.id;
+    document.querySelectorAll('.sus').forEach(x=>x.classList.toggle('sel', x===b)); $('#acc').disabled = false;
+  });
+  $('#acc').onclick = () => {
+    const fb = $('#fb');
+    if(sel === 'bug'){ sfx.ok(); kame(() => lair()); return; }
+    sfx.bad(); fb.className = 'fb bad'; fb.textContent = `${SUS[sel].nm} no es: ${whyNot(sel)}. Sigue buscando.`;
+    const el = document.querySelector('.sus.sel'); el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
+  };
+}
+
+/* ---------- MINIJUEGO 1: persecucion estilo GTA ---------- */
+function chase(next){
+  S.stage='chase'; save(); hud();
+  render(`<h2 style="text-align:center">Persecución en Los Santos</h2>
+    <p class="small" style="text-align:center;margin:0 0 8px">El ladrón escapa en coche. Toca el lado izquierdo o derecho de la pantalla para cambiar de carril. Esquiva el tráfico y recoge monedas durante 20 segundos.</p>
+    <canvas id="cv" width="300" height="420" style="width:100%;max-width:330px;align-self:center;border:3px solid var(--line);border-radius:14px;touch-action:none;background:#222"></canvas>
+    <div id="chres" style="text-align:center"><button class="btn" id="st">Arrancar motor</button></div>`);
+  const cv = $('#cv'), g = cv.getContext('2d');
+  let lane = 1, lives = 3, coins = 0, t = 0, obs = [], spawn = 0, off = 0, running = false, last = 0, raf = 0, blink = 0;
+  const LW = 100, PY = 340;
+  const carColors = ['#2a6fdb','#7b2cbf','#16a34a','#e9c46a','#f4f4f4'];
+  function car(x,y,col,me){
+    g.fillStyle = col; g.fillRect(x-17,y-30,34,60);
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(x-13,y-14,26,14); g.fillRect(x-13,y+10,26,8);
+    g.fillStyle = me ? '#ffd166' : '#ff4d4d'; g.fillRect(x-15,y-31,8,4); g.fillRect(x+7,y-31,8,4);
+  }
+  function draw(){
+    g.fillStyle = '#2b2b33'; g.fillRect(0,0,300,420);
+    g.fillStyle = '#4b4b57'; g.fillRect(0,0,6,420); g.fillRect(294,0,6,420);
+    g.fillStyle = '#fff';
+    for(let l=1;l<3;l++) for(let y=-40+off%80;y<420;y+=80) g.fillRect(l*LW-2,y,4,40);
+    obs.forEach(o => { if(o.coin){ g.fillStyle='#ffd166'; g.beginPath(); g.arc(o.x,o.y,11,0,7); g.fill(); g.fillStyle='#b8860b'; g.fillRect(o.x-2,o.y-6,4,12); } else car(o.x,o.y,o.col,false); });
+    if(!(blink>0 && Math.floor(blink*10)%2)) car(lane*LW+LW/2,PY,'#ff5a1f',true);
+    g.fillStyle='#fff'; g.font='bold 15px sans-serif'; g.fillText('Tiempo '+Math.max(0,Math.ceil(20-t))+'s',10,22); g.fillText('Monedas '+coins,10,42); g.fillText('Vidas '+lives,238,22);
+  }
+  function loop(ts){
+    if(!running) return;
+    const dt = Math.min(.05,(ts-last)/1000); last = ts; t += dt; off += 260*dt; spawn -= dt; if(blink>0) blink -= dt;
+    if(spawn<=0){ spawn = .55 + Math.random()*.4; const l = Math.floor(Math.random()*3); obs.push({x:l*LW+LW/2,y:-40,l,coin:Math.random()<.4,col:carColors[Math.floor(Math.random()*5)]}); }
+    const sp = 230 + t*9;
+    obs.forEach(o => o.y += sp*dt);
+    obs = obs.filter(o => {
+      if(o.l===lane && Math.abs(o.y-PY)<38){
+        if(o.coin){ coins++; sfx.tap(); return false; }
+        if(blink<=0){ lives--; blink = 1.2; sfx.bad(); return false; }
+      }
+      return o.y < 460;
+    });
+    draw();
+    if(t>=20 || lives<=0){ running=false; end(); return; }
+    raf = requestAnimationFrame(loop);
+  }
+  function end(){
+    const bonus = coins*100 + Math.max(0,lives)*200;
+    S.power += bonus; save(); hud(); sfx.win();
+    $('#chres').innerHTML = `<p style="font-weight:800;margin:10px 0">${lives>0?'Lo has conseguido':'Has chocado mucho, pero sigues en la carrera'}. Monedas: ${coins}. Bonus de poder: +${fmt(bonus)}.</p><button class="btn" id="cn">Continuar</button>`;
+    $('#cn').onclick = next;
+  }
+  function move(d){ if(running) lane = Math.max(0,Math.min(2,lane+d)); }
+  cv.addEventListener('pointerdown', e => { const r = cv.getBoundingClientRect(); move(e.clientX < r.left + r.width/2 ? -1 : 1); });
+  window.onkeydown = e => { if(e.key==='ArrowLeft') move(-1); if(e.key==='ArrowRight') move(1); };
+  draw();
+  $('#st').onclick = () => { $('#chres').innerHTML = ''; running = true; last = performance.now(); sfx.power(); raf = requestAnimationFrame(loop); };
+}
+
+/* ---------- MINIJUEGO 2: carga de Kamehameha ---------- */
+function kame(next){
+  S.stage='kame'; save(); hud();
+  let fails = 0;
+  function round(){
+    render(`<div class="center" style="margin:auto">
+      <h2>Kamehameha</h2>
+      <p class="small" style="margin:0 0 14px">El Dr. Bug se esconde tras un escudo. Carga tu energía pulsando el botón lo más rápido que puedas hasta llenar la barra en 8 segundos.</p>
+      <div style="height:30px;border:3px solid var(--line);border-radius:16px;background:#0a0f2c;overflow:hidden"><div id="bar" style="height:100%;width:0;background:linear-gradient(90deg,#4cc9f0,#fff);transition:width .08s"></div></div>
+      <div id="tm" class="small" style="margin:8px 0">Tiempo: 8s</div>
+      <button class="btn" id="chg" style="font-size:30px;padding:22px 40px;user-select:none;touch-action:manipulation">CARGAR</button>
+      <div id="kres"></div></div>`);
+    let v = 0, tl = 8, done = false;
+    const bar = $('#bar');
+    $('#chg').onpointerdown = () => { if(done) return; v = Math.min(100, v+8); sfx.blip(); bar.style.width = v+'%'; if(v>=100) win(); };
+    const iv = setInterval(() => {
+      if(done){ clearInterval(iv); return; }
+      v = Math.max(0, v-1.6); tl -= .1; bar.style.width = v+'%'; $('#tm').textContent = 'Tiempo: '+Math.max(0,Math.ceil(tl))+'s';
+      if(tl<=0){ done = true; clearInterval(iv); lose(); }
+    }, 100);
+    function win(){
+      done = true; clearInterval(iv); flash(); S.power += 1000; save(); hud();
+      $('#chg').classList.add('hidden');
+      $('#kres').innerHTML = `<p style="font-family:Bangers,Impact,sans-serif;font-size:32px;letter-spacing:2px;color:#4cc9f0;margin:10px 0">KA... ME... HA... ME... HAAAA!</p><button class="btn" id="kn">Entrar en la Torre</button>`;
+      $('#kn').onclick = next;
+    }
+    function lose(){
+      fails++; sfx.bad();
+      $('#chg').classList.add('hidden');
+      $('#kres').innerHTML = `<p style="font-weight:800">Se ha acabado el tiempo.</p><button class="btn" id="kr">Intentarlo otra vez</button>${fails>=2?'<br><button class="btn ghost sm" id="ks">Saltar el minijuego</button>':''}`;
+      $('#kr').onclick = round;
+      if(fails>=2) $('#ks').onclick = next;
+    }
+  }
+  round();
+}
+
+function lair(){
+  S.stage='lair'; save(); hud();
+  render(sceneHTML(LAIR.place, LAIR.c, `<svg viewBox="0 0 100 120" width="120" height="144" aria-hidden="true"><rect x="12" y="8" width="76" height="108" rx="6" fill="#6b7280" stroke="#111" stroke-width="4"/><rect x="22" y="18" width="56" height="88" rx="3" fill="#9ca3af"/><circle cx="68" cy="62" r="5" fill="#ffd166"/><rect x="30" y="30" width="40" height="14" rx="3" fill="#0a0f2c"/><text x="50" y="41" text-anchor="middle" font-family="monospace" font-size="9" fill="#7cffb2">NORHSEN</text></svg>`), 'scene');
+  $('#panel').innerHTML = dlgHTML('Narrador');
+  runDialog($('#dlg'), LAIR.intro, () => riddleUI(LAIR, 7, 'Puerta', () => {
+    ballOverlay(7, () => {
+      $('#panel').innerHTML = dlgHTML('Narrador');
+      runDialog($('#dlg'), ["CLIC. La puerta se abre y, entre pantallas y cajas de pizza, aparece alguien sentado en un sillón gamer..."], confession);
+    });
+  }));
+}
+function confession(){
+  render(`<div class="who" style="margin-top:6px">${portrait('bug',150)}</div><div id="panel">${dlgHTML('Dr. Bug')}</div>`, 'scene');
+  runDialog($('#dlg'), [
+    "¡Vale, vale, me has pillado! Gafas, capa roja, olor a pizza... soy tan predecible.",
+    "Pero no robé tu regalo para quedármelo. Me encargaron esconderlo para que tuvieras que ganártelo jugando.",
+    "¿Quién? Alguien que vive a 700 km y que no podía estar en tu cumpleaños, así que te mandó una aventura.",
+    `Ya tienes las siete esferas, ${CONFIG.nombre}. Solo falta invocar a Shenron y pedir tu deseo.`
+  ], summon);
+}
+function summon(){
+  S.stage='done'; save();
+  render(`<div class="center" style="margin:0 auto"><div id="shen">${shenron()}</div><div id="shpanel"></div></div>`);
+  sfx.power(); setTimeout(flash, 300); setTimeout(flash, 1500);
+  setTimeout(() => {
+    $('#shpanel').innerHTML = dlgHTML('Shenron');
+    runDialog($('#dlg'), [
+      "¡¿QUIÉN OSA INVOCARME?!",
+      `Has reunido las siete esferas y atrapado al ladrón. Pide tu deseo, ${CONFIG.nombre}, y te será concedido.`
+    ], () => {
+      $('#shpanel').innerHTML = `<button class="btn" id="wish" style="margin-top:16px">Quiero mi regalo de cumpleaños</button>`;
+      $('#wish').onclick = () => { flash(); setTimeout(screenPrize, 700); };
+    });
+  }, 2800);
+}
+function screenPrize(){
+  S.stage='done'; save(); hud(); sfx.win(); confetti();
+  const msg = `Misión cumplida. Reuní las 7 esferas, pillé al Dr. Bug e invoqué a Shenron. Mi deseo: mi regalo de cumpleaños. Código: ${CONFIG.codigo}`;
+  const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
+  render(`<h2 style="text-align:center">Deseo concedido</h2>
+    <div class="voucher"><div class="v1">VALE REGALO</div><div class="v2">${CONFIG.premio} €</div><div>para ${CONFIG.nombre}</div><div class="v3">${CONFIG.codigo}</div></div>
+    <div class="note">Feliz cumpleaños, ${CONFIG.nombre}. Ya tienes 17 y te lo has ganado como un auténtico guerrero Z. Que el próximo año sea todavía mejor que cualquier videojuego.<br><br>Desde 700 km, un abrazo enorme.<br><b>${CONFIG.firma}</b></div>
+    <a class="btn" href="${url}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center;margin-top:14px;display:block">Reclamar mi premio por WhatsApp</a>
+    <button class="btn ghost sm" id="again" style="align-self:center">Jugar otra vez</button>`);
+  $('#again').onclick = () => { S = fresh(); save(); shownPower = 0; hud(); screenTitle(); };
+}
+
+/* ==========================================================
+   ARRANQUE
+   ========================================================== */
+setSound(soundOn); stopMusic();   // el audio real arranca con el primer toque
+hud(); screenTitle();
+</script>
+</body>
+</html>
